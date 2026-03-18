@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="fo-verify" content="6610fa5e-9dc5-4bf9-b5ad-84c8f6a6518c" />
   
   <!-- Primary Meta Tags -->
   <title>Will This Car Bone Me — v3.1</title>
@@ -234,6 +235,11 @@
     .pill-btn:hover{background:rgba(6,182,212,0.15) !important;color:#06b6d4 !important;}
     .pill-btn.pill-active{background:linear-gradient(135deg,#06b6d4,#3b82f6) !important;color:#fff !important;}
     [id^="section-"]{scroll-margin-top:20px;}
+    /* Tooltips */
+    .tip{position:relative;display:inline-flex;align-items:center;gap:4px;}
+    .tip .tip-icon{width:15px;height:15px;border-radius:50%;background:rgba(6,182,212,0.15);border:1px solid rgba(6,182,212,0.3);color:#06b6d4;font-size:9px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:help;flex-shrink:0;line-height:1;}
+    .tip .tip-text{display:none;position:fixed;background:rgba(3,7,18,0.97);backdrop-filter:blur(16px);border:1px solid rgba(6,182,212,0.4);border-radius:12px;padding:12px 16px;font-size:13px;font-weight:500;color:#e2e8f0;line-height:1.6;width:280px;z-index:9999;box-shadow:0 12px 40px rgba(0,0,0,0.6),0 0 0 1px rgba(6,182,212,0.1);pointer-events:none;text-transform:none;letter-spacing:normal;}
+    @media(max-width:600px){.tip .tip-text{width:240px;font-size:12px;padding:10px 14px;}}
     #floatingPill{max-width:95vw;overflow-x:auto;}
     @media(max-width:600px){
       .pill-btn{padding:8px 10px !important;font-size:11px !important;}
@@ -599,7 +605,6 @@
           <option value="2016">2016</option>
           <option value="2015">2015</option>
         </select>
-        <div class="muted">New: MSRP | Used: Depreciation engine</div>
       </div>
       <div class="col-3">
         <label>Make</label>
@@ -653,9 +658,8 @@
         </select>
       </div>
       <div class="col-3">
-        <label>Current Odometer (miles)</label>
+        <label>Current Mileage</label>
         <input id="currentMileage" type="number" inputmode="decimal" min="0" step="100" value="0" />
-        <div class="muted">Adjusts suggested price automatically</div>
       </div>
     </div>
   </div>
@@ -665,29 +669,25 @@
     <h2>Purchase & Financing</h2>
     <div class="grid">
       <div class="col-3">
-        <label>Purchase Price ($)</label>
+        <label>Purchase Price</label>
         <input id="price" type="number" inputmode="decimal" inputmode="decimal" min="0" step="100" value="52000" />
-        <div class="muted">Auto-populated, but you can edit manually</div>
       </div>
       <div class="col-3">
-        <label>Down Payment ($)</label>
+        <label>Down Payment</label>
         <input id="down" type="number" inputmode="decimal" min="0" step="100" value="5000" />
-        <div class="muted">Amount paid upfront</div>
       </div>
       <div class="col-3">
-        <label>Loan APR (%)</label>
+        <label>Interest Rate (APR)</label>
         <input id="apr" type="number" inputmode="decimal" min="0" step="0.01" value="6.49" />
-        <div class="muted">Annual percentage rate</div>
       </div>
       <div class="col-3">
-        <label>Loan Term (months)</label>
+        <label>Loan Length (months)</label>
         <input id="term" type="number" inputmode="decimal" min="1" step="1" value="60" />
-        <div class="muted">Typically 36, 60, or 72 months</div>
       </div>
       <div class="col-3">
         <label>Credit Score (Optional) 🔒</label>
         <input id="creditScore" type="number" inputmode="decimal" min="300" max="850" step="1" placeholder="300-850" />
-        <div class="muted" id="creditTierText">Private - used for rate estimates only</div>
+        <div class="muted" id="creditTierText"></div>
       </div>
     </div>
   </div>
@@ -702,17 +702,17 @@
     </div>
     <div class="grid">
       <div class="col-3">
-        <label>Exit Point (years)</label>
+        <label><span class="tip">Sell/Trade After <span class="tip-icon" tabindex="0">?<span class="tip-text">How many years you plan to keep this vehicle before selling or trading it in. All cost calculations are based on this timeframe.</span></span></span></label>
         <input id="years" type="number" inputmode="decimal" min="0" step="0.5" value="3" />
-        <div class="muted">When you plan to sell or trade this vehicle</div>
+        <div class="muted">All costs calculated to this point</div>
       </div>
       <div class="col-3">
-        <label>Odometer at Exit (miles)</label>
+        <label><span class="tip">Expected Mileage at Sale <span class="tip-icon" tabindex="0">?<span class="tip-text">Projected odometer reading when you sell. Leave at 0 and we'll estimate based on your vehicle segment's average annual miles.</span></span></span></label>
         <input id="mileageAtAnalysis" type="number" inputmode="decimal" min="0" step="100" value="0" />
-        <div class="muted">Projected mileage when you sell/trade</div>
+        <div class="muted">0 = auto-estimate from segment averages</div>
       </div>
       <div class="col-3">
-        <label>Segment Calibration</label>
+        <label><span class="tip">Vehicle Category <span class="tip-icon" tabindex="0">?<span class="tip-text">The vehicle type determines depreciation patterns. Trucks hold value differently than sedans or EVs. Auto-filled when you select a model.</span></span></span></label>
         <select id="segment">
           <option value="">Select vehicle first...</option>
           <option value="TRUCK_FULLSIZE">Full-Size Truck</option>
@@ -731,18 +731,14 @@
           <option value="EV_PREMIUM">Electric Vehicle (Premium)</option>
           <option value="HYBRID">Hybrid</option>
         </select>
-        <div class="muted">Auto-filled based on model selection</div>
+        <div class="muted">Auto-filled — determines depreciation curve shape</div>
       </div>
       <div class="col-3">
-        <label>Condition Adjustment (%)</label>
+        <label><span class="tip">Condition <span class="tip-icon" tabindex="0">?<span class="tip-text">Adjust the predicted value based on vehicle condition. +5% for excellent/low wear, -10% or more for poor condition, accidents, or cosmetic damage. 0 = average.</span></span></span></label>
         <input id="condAdj" type="number" inputmode="decimal" min="-50" max="7.5" step="0.5" value="0.0" />
-        <div class="muted">+ for excellent, − for poor condition</div>
+        <div class="muted">0 = average · positive = above avg · negative = below</div>
       </div>
-      <div class="col-12">
-        <label>Post-Year-5 Annual Depreciation (%)</label>
-        <input id="post5" type="number" inputmode="decimal" min="0" max="50" step="0.5" value="8.5" style="max-width: 200px;" />
-        <div class="muted">Applied to years beyond 5</div>
-      </div>
+      <input id="post5" type="hidden" value="8.5" />
     </div>
   </div>
 
@@ -751,19 +747,19 @@
     <h2>Market Factors & Additional Costs</h2>
     <div class="grid">
       <div class="col-3">
-        <label>Trade-In Discount vs Private Sale (%)</label>
+        <label><span class="tip">Dealer vs Private Spread <span class="tip-icon" tabindex="0">?<span class="tip-text">The gap between what a dealer offers (trade-in) and what you'd get selling privately. Dealers typically pay 8–15% less than private sale value.</span></span></span></label>
         <input id="tradeDisc" type="number" inputmode="decimal" min="0" max="40" step="0.5" value="12.0" />
-        <div class="muted">Typical range: 8–15% depending on dealer margin</div>
+        <div class="muted">8% = fair dealer · 12% = typical · 15% = aggressive</div>
       </div>
       <div class="col-3">
-        <label>Extra Monthly Payment ($)</label>
+        <label><span class="tip">Extra Payment / Month <span class="tip-icon" tabindex="0">?<span class="tip-text">Additional money paid toward your loan principal each month. Even $100/mo extra can save thousands in interest and build equity faster.</span></span></span></label>
         <input id="extraPmt" type="number" inputmode="decimal" min="0" step="50" value="0" />
-        <div class="muted">Additional principal payment per month</div>
+        <div class="muted">Goes straight to principal — accelerates equity</div>
       </div>
       <div class="col-3">
-        <label>Exit Timeline (years)</label>
+        <label><span class="tip">Chart Range <span class="tip-icon" tabindex="0">?<span class="tip-text">How many years to show on the equity chart. Set this wider than your exit point to see the full picture of when equity turns positive.</span></span></span></label>
         <input id="maxPeriod" type="number" inputmode="decimal" min="1" max="15" step="1" value="8" />
-        <div class="muted">Chart timeline showing exit options</div>
+        <div class="muted">Controls the equity chart x-axis</div>
       </div>
       <div class="col-3">
         <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
@@ -937,20 +933,6 @@
       </div>
     </div>
 
-    <!-- DETAILED TABLE -->
-    <div class="card">
-      <h2>Detailed Breakdown</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Category</th>
-            <th>Value</th>
-            <th>Notes</th>
-          </tr>
-        </thead>
-        <tbody id="detailsTable"></tbody>
-      </table>
-    </div>
 
   </div>
 
@@ -1019,6 +1001,21 @@
     <h2>🔍 Find This Vehicle</h2>
     <p style="color: #64748b; font-size: 13px; margin: 0 0 4px;">Search pre-filtered by your vehicle and our predicted fair value. Max price includes a small buffer above market value.</p>
     <div id="findVehicleLinks" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px;"></div>
+  </div>
+
+  <!-- DETAILED TABLE -->
+  <div class="card" id="section-details">
+    <h2>📋 Detailed Breakdown</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Value</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody id="detailsTable"></tbody>
+    </table>
   </div>
 
   <!-- LEASE CALCULATOR -->
@@ -3897,11 +3894,11 @@ const DB={
       const zip = "75056"; // Default - could be user-configurable
       
       const sites = [
-        { name: "Autotrader", icon: "🚗", color: "#ef4444",
+        { name: "Autotrader", icon: `<div style="width:24px;height:24px;border-radius:50%;background:#f60;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;flex-shrink:0;">A</div>`, color: "#f60",
           url: `https://www.autotrader.com/cars-for-sale/all-cars/${makeLower}/${modelSlug}?year=${year}-${year}&searchRadius=50&priceRange=0-${maxSearchPrice}&zip=${zip}` },
-        { name: "Cars.com", icon: "🔍", color: "#8b5cf6",
+        { name: "Cars.com", icon: `<div style="width:24px;height:24px;border-radius:50%;background:#8b5cf6;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;flex-shrink:0;">C</div>`, color: "#8b5cf6",
           url: `https://www.cars.com/shopping/results/?stock_type=all&makes[]=${makeLower}&models[]=${makeModel}&year_min=${year}&year_max=${year}&maximum_distance=50&list_price_max=${maxSearchPrice}&zip=${zip}` },
-        { name: "CarGurus", icon: "📊", color: "#10b981",
+        { name: "CarGurus", icon: `<div style="width:24px;height:24px;border-radius:50%;background:#10b981;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;flex-shrink:0;">G</div>`, color: "#10b981",
           url: `https://www.cargurus.com/Cars/l-Used-${make}-${model.replace(/ /g, '-')}-${year}?zip=${zip}&maxPrice=${maxSearchPrice}&distance=50` },
       ];
       
@@ -5947,6 +5944,31 @@ const DB={
     }
   `;
   document.head.appendChild(style);
+
+  // Tooltip positioning — show on hover/focus, position near the icon
+  document.querySelectorAll('.tip-icon').forEach(icon => {
+    const tip = icon.querySelector('.tip-text');
+    if (!tip) return;
+    function show() {
+      const r = icon.getBoundingClientRect();
+      tip.style.display = 'block';
+      // Position above the icon, centered
+      let left = r.left + r.width / 2 - 140;
+      let top = r.top - tip.offsetHeight - 10;
+      // Keep on screen
+      if (left < 8) left = 8;
+      if (left + 280 > window.innerWidth) left = window.innerWidth - 288;
+      if (top < 8) { top = r.bottom + 10; } // flip below if no room above
+      tip.style.left = left + 'px';
+      tip.style.top = top + 'px';
+    }
+    function hide() { tip.style.display = 'none'; }
+    icon.addEventListener('mouseenter', show);
+    icon.addEventListener('mouseleave', hide);
+    icon.addEventListener('focus', show);
+    icon.addEventListener('blur', hide);
+    icon.addEventListener('touchstart', (e) => { e.preventDefault(); show(); setTimeout(hide, 3000); }, {passive: false});
+  });
 </script>
 </body>
 </html>
