@@ -219,7 +219,7 @@
     .tab-btn::before { display:none; }
 
     /* ─── TAB PANELS ─── */
-    #output,#scenarioOutput,#vehiclesOutput,#depreciationOutput { animation:fadeIn 0.3s ease-in-out; }
+    #calcResults,#depreciationOutput,#explorerOutput { animation:fadeIn 0.3s ease-in-out; }
 
     /* ─── MISC ─── */
     a { color:#06b6d4; text-decoration:none; transition:color 0.2s ease; }
@@ -230,6 +230,15 @@
     #vehicleComparisonGrid h3 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .kpi .val,.scenario-val { overflow-wrap:break-word; word-break:break-word; }
     #operatingCostsKpi,#insuranceField,#maintenanceField,#registrationField { transition:all 0.3s ease-in-out; }
+    /* Floating pill */
+    .pill-btn:hover{background:rgba(6,182,212,0.15) !important;color:#06b6d4 !important;}
+    .pill-btn.pill-active{background:linear-gradient(135deg,#06b6d4,#3b82f6) !important;color:#fff !important;}
+    [id^="section-"]{scroll-margin-top:20px;}
+    #floatingPill{max-width:95vw;overflow-x:auto;}
+    @media(max-width:600px){
+      .pill-btn{padding:8px 10px !important;font-size:11px !important;}
+      #floatingPill{bottom:12px;padding:5px 6px;}
+    }
 
     /* ═══ RESPONSIVE ═══ */
     @media (max-width:900px) {
@@ -403,25 +412,13 @@
       <div class="tool-arrow">→</div>
     </div>
   </div>
-  <div id="tabNav" style="display:none; margin-bottom: 20px;" role="tablist" aria-label="Analysis sections">
-    <div style="display: flex; gap: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 0; overflow-x: auto;">
-      <button id="depreciationTab" class="tab-btn" role="tab" aria-selected="false" aria-controls="depreciationOutput" style="padding: 14px 24px; border: none; background: none; font-size: 15px; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; color: #64748b; font-family: 'Inter', sans-serif; transition: all 0.2s; white-space: nowrap;">
+  <div id="tabNav" style="display:none; margin-bottom: 20px;" role="tablist" aria-label="Tools">
+    <div style="display: flex; gap: 12px; border-bottom: 2px solid rgba(148,163,184,0.1); padding-bottom: 0; overflow-x: auto;">
+      <button id="depreciationTab" class="tab-btn" role="tab" aria-selected="false" style="padding: 14px 24px; border: none; background: none; font-size: 15px; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; color: #64748b; font-family: 'Inter', sans-serif; transition: all 0.2s; white-space: nowrap;">
         📉 Depreciation Engine
       </button>
-      <button id="explorerTab" class="tab-btn" role="tab" aria-selected="false" aria-controls="explorerOutput" style="padding: 14px 24px; border: none; background: none; font-size: 15px; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; color: #64748b; font-family: 'Inter', sans-serif; transition: all 0.2s; white-space: nowrap;">
+      <button id="explorerTab" class="tab-btn" role="tab" aria-selected="false" style="padding: 14px 24px; border: none; background: none; font-size: 15px; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; color: #64748b; font-family: 'Inter', sans-serif; transition: all 0.2s; white-space: nowrap;">
         📊 Data Explorer
-      </button>
-      <button id="resultsTab" class="tab-btn calc-tab" role="tab" aria-selected="false" aria-controls="output" style="display:none; padding: 14px 24px; border: none; background: none; font-size: 15px; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; color: #64748b; font-family: 'Inter', sans-serif; transition: all 0.2s; white-space: nowrap;">
-        📊 Results
-      </button>
-      <button id="compareTab" class="tab-btn calc-tab" role="tab" aria-selected="false" aria-controls="scenarioOutput" style="display:none; padding: 14px 24px; border: none; background: none; font-size: 15px; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; color: #64748b; font-family: 'Inter', sans-serif; transition: all 0.2s; white-space: nowrap;">
-        🔄 Compare Financing
-      </button>
-      <button id="vehiclesTab" class="tab-btn calc-tab" role="tab" aria-selected="false" aria-controls="vehiclesOutput" style="display:none; padding: 14px 24px; border: none; background: none; font-size: 15px; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; color: #64748b; font-family: 'Inter', sans-serif; transition: all 0.2s; white-space: nowrap;">
-        ⚖️ Compare Vehicles
-      </button>
-      <button id="leaseTab" class="tab-btn calc-tab" role="tab" aria-selected="false" aria-controls="leaseOutput" style="display:none; padding: 14px 24px; border: none; background: none; font-size: 15px; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; color: #64748b; font-family: 'Inter', sans-serif; transition: all 0.2s; white-space: nowrap;">
-        💰 Lease Calculator
       </button>
     </div>
   </div>
@@ -798,9 +795,10 @@
   </div>
 
   <!-- RESULTS -->
-  <div id="output" style="display:none;" role="tabpanel" aria-labelledby="resultsTab">
+  <div id="calcResults" style="display:none;">
+  <div id="output">
     <!-- COST OF OWNERSHIP - PRIMARY EMPHASIS -->
-    <div class="card hero-cost-card">
+    <div class="card hero-cost-card" id="section-results">
       <h2>💰 Total Cost of Ownership</h2>
       <div class="out">
         <div class="kpi col-4" id="netCostKpi">
@@ -932,7 +930,7 @@
     </div>
 
     <!-- CHART -->
-    <div class="card">
+    <div class="card" id="section-chart">
       <h2>Value vs Balance Over Time</h2>
       <div class="chart-container">
         <canvas id="equityChart"></canvas>
@@ -953,11 +951,12 @@
         <tbody id="detailsTable"></tbody>
       </table>
     </div>
+
   </div>
 
-  <!-- SCENARIO COMPARISON (Separate Tab) -->
-  <div id="scenarioOutput" style="display:none;">
-    <div class="card">
+  <!-- SCENARIOS - flows directly after results -->
+  <div id="scenarioOutput" class="calc-section">
+    <div class="card" id="section-scenarios">
       <h2>💡 Compare Financing Routes</h2>
       <p style="color: #64748b; font-size: 14px; margin: 0 0 20px; line-height: 1.6;">
         Compare different financing strategies to find the best approach for your situation. Each route shows costs at your exit point and if held until loan payoff. Operating costs excluded for pure financing comparison.
@@ -966,9 +965,9 @@
     </div>
   </div>
 
-  <!-- VEHICLE COMPARISON (Separate Tab) -->
-  <div id="vehiclesOutput" style="display:none;">
-    <div class="card">
+  <!-- VEHICLE COMPARISON -->
+  <div id="vehiclesOutput" class="calc-section">
+    <div class="card" id="section-vehicles">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
         <div>
           <h2 style="margin: 0 0 8px;">⚖️ Compare Vehicles</h2>
@@ -1015,9 +1014,16 @@
     </div>
   </div>
 
-  <!-- LEASE CALCULATOR (Separate Tab) -->
-  <div id="leaseOutput" style="display:none;" role="tabpanel" aria-labelledby="leaseTab">
-    <div class="card">
+  <!-- FIND THIS VEHICLE -->
+  <div id="findVehicle" class="card" style="display:none;">
+    <h2>🔍 Find This Vehicle</h2>
+    <p style="color: #64748b; font-size: 13px; margin: 0 0 4px;">Search pre-filtered by your vehicle and our predicted fair value. Max price includes a small buffer above market value.</p>
+    <div id="findVehicleLinks" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px;"></div>
+  </div>
+
+  <!-- LEASE CALCULATOR -->
+  <div id="leaseOutput" class="calc-section">
+    <div class="card" id="section-lease">
       <h2>💰 Lease Calculator</h2>
       <p style="color: #64748b; font-size: 14px; margin: 0 0 24px; line-height: 1.6;">
         Calculate your true lease costs including monthly payments, fees, and total cost over the lease term. Add to vehicle comparison to see how leasing stacks up against financing.
@@ -1218,7 +1224,19 @@
       </div>
     </div>
   </div>
-</div>
+  </div><!-- /calcResults -->
+
+  <!-- FLOATING NAV PILL -->
+  <div id="floatingPill" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:1000;background:rgba(3,7,18,0.92);backdrop-filter:blur(20px);border:1px solid rgba(6,182,212,0.25);border-radius:28px;padding:6px 8px;box-shadow:0 8px 32px rgba(0,0,0,0.5),0 0 0 1px rgba(6,182,212,0.1);transition:all 0.3s cubic-bezier(0.4,0,0.2,1);">
+    <div style="display:flex;gap:4px;align-items:center;">
+      <button onclick="scrollToSection('section-results')" class="pill-btn" title="Results" style="padding:8px 12px;border:none;border-radius:22px;background:transparent;color:#64748b;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s;white-space:nowrap;">💰 Results</button>
+      <button onclick="scrollToSection('section-chart')" class="pill-btn" title="Chart" style="padding:8px 12px;border:none;border-radius:22px;background:transparent;color:#64748b;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s;white-space:nowrap;">📈 Chart</button>
+      <button onclick="scrollToSection('section-scenarios')" class="pill-btn" title="Financing" style="padding:8px 12px;border:none;border-radius:22px;background:transparent;color:#64748b;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s;white-space:nowrap;">💡 Finance</button>
+      <button onclick="scrollToSection('section-vehicles')" class="pill-btn" title="Vehicles" style="padding:8px 12px;border:none;border-radius:22px;background:transparent;color:#64748b;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s;white-space:nowrap;">⚖️ Compare</button>
+      <button onclick="scrollToSection('section-lease')" class="pill-btn" title="Lease" style="padding:8px 12px;border:none;border-radius:22px;background:transparent;color:#64748b;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s;white-space:nowrap;">🔑 Lease</button>
+    </div>
+  </div>
+</div><!-- /wrap -->
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
@@ -3676,18 +3694,94 @@ const DB={
     
     if (creditImpact) {
       const currentTier = getCreditTier(creditImpact.currentScore);
-      let html = `<div style="font-size: 15px; font-weight: 700; margin-bottom: 12px; color: #06b6d4;">💳 Credit Impact Analysis</div>`;
-      html += `<div style="margin-bottom: 10px;">Your <strong style="color: ${currentTier.color};">${currentTier.label}</strong> credit score (${creditImpact.currentScore}) qualifies for ~${creditImpact.currentAPR.toFixed(2)}% APR</div>`;
+      const principal = purchasePrice - down;
       
-      if (creditImpact.savings > 0) {
-        html += `<div style="color: #10b981; margin-bottom: 8px;">🟢 <strong>Improve to ${creditImpact.betterScore}:</strong> Save ${fmtMoney(creditImpact.savings)} in total interest (${fmtMoney(creditImpact.currentMonthly - creditImpact.betterMonthly)}/mo less)</div>`;
-      }
+      // Build credit score ladder: show multiple tiers with full financial impact
+      const scoreTiers = [
+        { score: 850, label: "Exceptional" },
+        { score: 800, label: "Exceptional" },
+        { score: 750, label: "Excellent" },
+        { score: 700, label: "Good" },
+        { score: 650, label: "Fair" },
+        { score: 600, label: "Fair/Poor" },
+        { score: 550, label: "Poor" },
+      ].map(t => {
+        const aprVal = suggestAPRFromCredit(t.score);
+        const mo = monthlyPayment(principal, aprVal, term);
+        const totalInterest = (mo * term) - principal;
+        const tier = getCreditTier(t.score);
+        // Calculate equity at exit using this APR
+        const balAtExit = remainingBalance(principal, aprVal, term, Math.round(xYears * 12), extraPmt);
+        const equityAtExit = avgValue - balAtExit;
+        // First year principal vs interest split
+        const firstYearInterest = principal * (aprVal / 100);
+        const firstYearPrincipal = (mo * 12) - firstYearInterest;
+        const principalPct = Math.max(0, Math.round((firstYearPrincipal / (mo * 12)) * 100));
+        return { ...t, apr: aprVal, monthly: mo, totalInterest, color: tier?.color || '#64748b', equityAtExit, principalPct };
+      });
       
-      if (creditImpact.costIncrease > 0) {
-        html += `<div style="color: #ef4444;">🔴 <strong>Drop to ${creditImpact.worseScore}:</strong> Pay ${fmtMoney(creditImpact.costIncrease)} more in interest (${fmtMoney(creditImpact.worseMonthly - creditImpact.currentMonthly)}/mo more)</div>`;
-      }
+      // Find which tier is closest to user's score
+      const userIdx = scoreTiers.reduce((best, t, i) => 
+        Math.abs(t.score - creditImpact.currentScore) < Math.abs(scoreTiers[best].score - creditImpact.currentScore) ? i : best, 0);
       
-      html += `<div style="margin-top: 12px; font-size: 12px; color: #94a3b8; font-style: italic;">Estimates based on national averages. Actual rates vary by lender.</div>`;
+      let html = `
+        <div style="font-size: 16px; font-weight: 800; margin-bottom: 6px; color: #06b6d4;">💳 Credit Score Impact</div>
+        <div style="font-size: 12px; color: #64748b; margin-bottom: 16px;">See how your credit score affects borrowing costs, equity, and true ownership cost. Click any tier to apply that rate.</div>
+        
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:16px;">
+          ${scoreTiers.map((t, i) => {
+            const isYou = i === userIdx;
+            const savingsVsCurrent = creditImpact.currentMonthly * term - t.monthly * term;
+            const equityColor = t.equityAtExit >= 0 ? '#10b981' : '#ef4444';
+            return `
+            <div onclick="document.getElementById('apr').value='${t.apr.toFixed(2)}';calculate();compareScenarios();scrollToSection('section-results');" 
+              style="position:relative;padding:14px;border-radius:12px;cursor:pointer;transition:all 0.3s ease;
+              background:${isYou ? 'linear-gradient(135deg,rgba(6,182,212,0.15),rgba(6,182,212,0.05))' : 'linear-gradient(135deg,rgba(6,11,24,0.6),rgba(15,23,42,0.4))'};
+              border:${isYou ? '2px solid #06b6d4' : '1px solid rgba(148,163,184,0.08)'};
+              box-shadow:${isYou ? '0 4px 20px rgba(6,182,212,0.15)' : 'none'};"
+              onmouseenter="if(!${isYou})this.style.borderColor='rgba(6,182,212,0.3)';this.style.transform='translateY(-2px)';"
+              onmouseleave="if(!${isYou})this.style.borderColor='rgba(148,163,184,0.08)';this.style.transform='none';">
+              ${isYou ? '<div style="position:absolute;top:-8px;right:12px;background:#06b6d4;color:#fff;font-size:9px;font-weight:800;padding:2px 8px;border-radius:4px;letter-spacing:0.5px;">YOU</div>' : ''}
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="font-size:20px;font-weight:900;font-family:monospace;color:${t.color};">${t.score}</span>
+                <span style="font-size:10px;font-weight:700;color:${t.color};text-transform:uppercase;">${t.label}</span>
+              </div>
+              <div style="font-size:11px;color:#475569;font-weight:600;margin-bottom:2px;">APR</div>
+              <div style="font-size:18px;font-weight:800;font-family:monospace;color:#e2e8f0;margin-bottom:10px;">${t.apr.toFixed(2)}%</div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                <div>
+                  <div style="font-size:9px;color:#475569;font-weight:700;">MONTHLY</div>
+                  <div style="font-size:13px;font-weight:700;font-family:monospace;color:#94a3b8;">${fmtMoney(t.monthly)}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:9px;color:#475569;font-weight:700;">TOTAL INT.</div>
+                  <div style="font-size:13px;font-weight:700;font-family:monospace;color:#f59e0b;">${fmtMoney(t.totalInterest)}</div>
+                </div>
+              </div>
+              <div style="margin-bottom:6px;">
+                <div style="font-size:9px;color:#475569;font-weight:700;margin-bottom:3px;">1ST YEAR: ${t.principalPct}% → EQUITY</div>
+                <div style="height:6px;background:rgba(148,163,184,0.1);border-radius:3px;overflow:hidden;display:flex;">
+                  <div style="height:100%;width:${t.principalPct}%;background:#10b981;border-radius:3px 0 0 3px;transition:width 0.5s;"></div>
+                  <div style="height:100%;width:${100 - t.principalPct}%;background:#f59e0b;border-radius:0 3px 3px 0;"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-top:2px;">
+                  <span style="font-size:8px;color:#10b981;font-weight:700;">Principal</span>
+                  <span style="font-size:8px;color:#f59e0b;font-weight:700;">Interest</span>
+                </div>
+              </div>
+              <div style="border-top:1px solid rgba(148,163,184,0.08);padding-top:6px;">
+                <div style="font-size:9px;color:#475569;font-weight:700;">EQUITY AT EXIT</div>
+                <div style="font-size:13px;font-weight:800;font-family:monospace;color:${equityColor};">${fmtMoney(t.equityAtExit)}</div>
+              </div>
+              ${!isYou && savingsVsCurrent !== 0 ? `
+                <div style="margin-top:6px;font-size:10px;font-weight:700;color:${savingsVsCurrent > 0 ? '#10b981' : '#ef4444'};">
+                  ${savingsVsCurrent > 0 ? '↑ Save' : '↓ Costs'} ${fmtMoney(Math.abs(savingsVsCurrent))} vs yours
+                </div>` : ''}
+            </div>`;
+          }).join('')}
+        </div>
+        <div style="font-size: 11px; color: #64748b; font-style: italic;">Tap any card to apply that rate to your calculation. Estimates based on national averages — actual rates vary by lender.</div>
+      `;
       
       creditImpactDiv.innerHTML = html;
       creditImpactDiv.style.display = "block";
@@ -3777,7 +3871,7 @@ const DB={
         
         html += `
           </ul>
-          <button onclick="document.getElementById('leaseTab').click();" 
+          <button onclick="scrollToSection('section-lease');" 
                   style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; transition: transform 0.2s, box-shadow 0.2s;"
                   onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 8px rgba(16, 185, 129, 0.3)';"
                   onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
@@ -3794,15 +3888,50 @@ const DB={
       leaseSuggestionDiv.style.display = "none";
     }
 
+    // Generate marketplace search links
+    if (make && model && year) {
+      const makeLower = make.toLowerCase();
+      const modelSlug = model.toLowerCase().replace(/ /g, '-');
+      const makeModel = `${makeLower}-${modelSlug}`;
+      const maxSearchPrice = Math.round(purchasePrice * 1.1 / 500) * 500; // 10% buffer, round to $500
+      const zip = "75056"; // Default - could be user-configurable
+      
+      const sites = [
+        { name: "Autotrader", icon: "🚗", color: "#ef4444",
+          url: `https://www.autotrader.com/cars-for-sale/all-cars/${makeLower}/${modelSlug}?year=${year}-${year}&searchRadius=50&priceRange=0-${maxSearchPrice}&zip=${zip}` },
+        { name: "Cars.com", icon: "🔍", color: "#8b5cf6",
+          url: `https://www.cars.com/shopping/results/?stock_type=all&makes[]=${makeLower}&models[]=${makeModel}&year_min=${year}&year_max=${year}&maximum_distance=50&list_price_max=${maxSearchPrice}&zip=${zip}` },
+        { name: "CarGurus", icon: "📊", color: "#10b981",
+          url: `https://www.cargurus.com/Cars/l-Used-${make}-${model.replace(/ /g, '-')}-${year}?zip=${zip}&maxPrice=${maxSearchPrice}&distance=50` },
+      ];
+      
+      const linksDiv = document.getElementById("findVehicleLinks");
+      linksDiv.innerHTML = sites.map(s => `
+        <a href="${s.url}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:12px;background:linear-gradient(135deg,rgba(6,11,24,0.6),rgba(15,23,42,0.4));border:1px solid rgba(148,163,184,0.1);transition:all 0.3s ease;cursor:pointer;" onmouseenter="this.style.borderColor='${s.color}';this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(0,0,0,0.2)';" onmouseleave="this.style.borderColor='rgba(148,163,184,0.1)';this.style.transform='none';this.style.boxShadow='none';">
+          <span style="font-size:20px;">${s.icon}</span>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:13px;font-weight:700;color:#e2e8f0;">${s.name}</div>
+            <div style="font-size:10px;color:#64748b;">Max ${fmtMoney(maxSearchPrice)} · 50mi</div>
+          </div>
+          <span style="color:${s.color};font-size:14px;font-weight:700;">→</span>
+        </a>
+      `).join('');
+      document.getElementById("findVehicle").style.display = "block";
+    }
+
+    document.getElementById("calcResults").style.display = "block";
     document.getElementById("output").style.display = "block";
+    document.getElementById("scenarioOutput").style.display = "block";
+    document.getElementById("vehiclesOutput").style.display = "block";
+    document.getElementById("leaseOutput").style.display = "block";
     
-    // Show calculator tabs and tabNav after first calculation
-    document.querySelectorAll('.calc-tab').forEach(t => t.style.display = '');
+    // Show tools tab nav and floating pill
     document.getElementById('tabNav').style.display = 'block';
     document.getElementById('toolStrip').style.display = 'none';
+    document.getElementById('floatingPill').style.display = '';
     
-    // Switch to Results tab (without scrolling - user stays at calculate button)
-    showTab('results', false);
+    // Scroll to results
+    document.getElementById('section-results').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function renderDetailsTable(year, make, model, segment, price, down, principal, apr, term, xYears,
@@ -4025,7 +4154,7 @@ const DB={
       { name: "72-Month Loan", ...baseInputs, term: 72 }
     ];
 
-    const results = scenarios.map(s => {
+    const results = scenarios.map((s, idx) => {
       const maxYear = Math.max(10, Math.ceil(s.years));
       const v3Built = buildV3Curve(maxYear, s.post5, s.segment, s.make, s.model, s.year, s.price, s.mileageAtAnalysis, s.trim);
       const curve = v3Built.curve;
@@ -4078,6 +4207,8 @@ const DB={
       
       return {
         name: s.name,
+        inputs: s,
+        isBase: idx === 0,
         payment: basePmt + s.extraPmt,
         equity,
         balance: bal,
@@ -4094,6 +4225,7 @@ const DB={
 
     const grid = document.getElementById("scenarioGrid");
     grid.innerHTML = "";
+    window._lastScenarios = scenarios;
     
     // Get the user's chosen exit point for consistent display
     const exitYears = baseInputs.years;
@@ -4191,70 +4323,103 @@ const DB={
           <div class="scenario-sub" style="color: ${equityColor};">Exit Equity: ${fmtMoney(r.equity)}</div>
           <div class="scenario-sub" style="color: #f59e0b;">Interest Paid: ${fmtMoney(r.interestPaidAtPayoff)}</div>
         </div>
+        ${!r.isBase ? `
+        <button class="btn-close" onclick="event.stopPropagation();applyScenario(${i});" style="margin-top:14px;width:100% !important;padding:10px !important;background:linear-gradient(135deg,#06b6d4,#3b82f6);border:none;border-radius:8px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s;" onmouseenter="this.style.opacity='0.85';" onmouseleave="this.style.opacity='1';">
+          Apply This Plan →
+        </button>` : `
+        <div style="margin-top:14px;text-align:center;font-size:11px;color:#64748b;font-weight:600;padding:8px;background:rgba(6,182,212,0.08);border-radius:8px;border:1px solid rgba(6,182,212,0.15);">✓ Current Selection</div>`}
       `;
       grid.appendChild(card);
     });
+  }
 
-    document.getElementById("scenarioOutput").style.display = "block";
+  function applyScenario(index) {
+    const s = window._lastScenarios?.[index];
+    if (!s) return;
+    document.getElementById("down").value = s.down;
+    document.getElementById("apr").value = s.apr;
+    document.getElementById("term").value = s.term;
+    document.getElementById("extraPmt").value = s.extraPmt;
+    calculate();
+    compareScenarios();
+    scrollToSection('section-results');
   }
 
   // ================================
-  // TAB SWITCHING
+  // TAB SWITCHING (tools only) + SCROLL NAV
   // ================================
   function showTab(tab, shouldScroll = true) {
     const depreciationTab = document.getElementById('depreciationTab');
     const explorerTab = document.getElementById('explorerTab');
-    const resultsTab = document.getElementById('resultsTab');
-    const compareTab = document.getElementById('compareTab');
-    const vehiclesTab = document.getElementById('vehiclesTab');
-    const leaseTab = document.getElementById('leaseTab');
     const depreciationDiv = document.getElementById('depreciationOutput');
     const explorerDiv = document.getElementById('explorerOutput');
-    const outputDiv = document.getElementById('output');
-    const scenarioDiv = document.getElementById('scenarioOutput');
-    const vehiclesDiv = document.getElementById('vehiclesOutput');
-    const leaseDiv = document.getElementById('leaseOutput');
+    const calcResults = document.getElementById('calcResults');
     const tabNav = document.getElementById('tabNav');
+    const pill = document.getElementById('floatingPill');
     
-    // Remove active from all tabs
-    [depreciationTab, explorerTab, resultsTab, compareTab, vehiclesTab, leaseTab].forEach(t => {
+    // Remove active from tool tabs
+    [depreciationTab, explorerTab].forEach(t => {
+      if (!t) return;
       t.classList.remove('active');
       t.setAttribute('aria-selected', 'false');
       t.style.borderBottomColor = 'transparent';
       t.style.color = '#64748b';
     });
     
-    // Hide all divs
-    [depreciationDiv, explorerDiv, outputDiv, scenarioDiv, vehiclesDiv, leaseDiv].forEach(d => d.style.display = 'none');
-    
-    const activate = (btn, div) => {
-      btn.classList.add('active');
-      btn.setAttribute('aria-selected', 'true');
-      btn.style.borderBottomColor = '#06b6d4';
-      btn.style.color = '#06b6d4';
-      div.style.display = 'block';
-    };
+    // Hide tool panels
+    depreciationDiv.style.display = 'none';
+    explorerDiv.style.display = 'none';
 
     if (tab === 'depreciation') {
-      activate(depreciationTab, depreciationDiv);
+      depreciationTab.classList.add('active');
+      depreciationTab.style.borderBottomColor = '#06b6d4';
+      depreciationTab.style.color = '#06b6d4';
+      depreciationDiv.style.display = 'block';
       document.getElementById('toolStrip').style.display = 'none';
+      window._calcWasVisible = calcResults.style.display === 'block';
+      calcResults.style.display = 'none';
+      if (pill) pill.style.display = 'none';
       tabNav.style.display = 'block';
     }
     else if (tab === 'explorer') {
-      activate(explorerTab, explorerDiv);
+      explorerTab.classList.add('active');
       explorerTab.style.borderBottomColor = '#8b5cf6';
       explorerTab.style.color = '#8b5cf6';
+      explorerDiv.style.display = 'block';
       document.getElementById('toolStrip').style.display = 'none';
+      window._calcWasVisible = calcResults.style.display === 'block';
+      calcResults.style.display = 'none';
+      if (pill) pill.style.display = 'none';
       tabNav.style.display = 'block';
       if (!window._explorerRendered) { renderExplorer(); window._explorerRendered = true; }
     }
-    else if (tab === 'results') { activate(resultsTab, outputDiv); }
-    else if (tab === 'compare') { activate(compareTab, scenarioDiv); }
-    else if (tab === 'vehicles') { activate(vehiclesTab, vehiclesDiv); }
-    else if (tab === 'lease') { activate(leaseTab, leaseDiv); }
+    else if (tab === 'results') {
+      // Show calc results flow (all sections visible, scroll to top)
+      calcResults.style.display = 'block';
+      if (pill) pill.style.display = '';
+      tabNav.style.display = 'block';
+      document.getElementById('toolStrip').style.display = 'none';
+    }
     
     if (shouldScroll) {
-      tabNav.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (tab === 'results') {
+        calcResults.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        tabNav.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  }
+
+  function scrollToSection(id) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Highlight active pill
+      document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('pill-active'));
+      const pills = document.querySelectorAll('.pill-btn');
+      const sections = ['section-results','section-chart','section-scenarios','section-vehicles','section-lease'];
+      const idx = sections.indexOf(id);
+      if (idx >= 0 && pills[idx]) pills[idx].classList.add('pill-active');
     }
   }
 
@@ -4363,7 +4528,7 @@ const DB={
     
     comparisonVehicles.push(leaseData);
     renderVehicleComparison();
-    showTab('vehicles');
+    scrollToSection('section-vehicles');
   }
 
   // ================================
@@ -4401,7 +4566,7 @@ const DB={
 
     comparisonVehicles.push(vehicle);
     renderVehicleComparison();
-    showTab('vehicles');
+    scrollToSection('section-vehicles');
   }
 
   function removeVehicleFromComparison(id) {
@@ -4930,10 +5095,6 @@ const DB={
   // Tab navigation
   document.getElementById("depreciationTab").addEventListener("click", () => showTab('depreciation'));
   document.getElementById("explorerTab").addEventListener("click", () => showTab('explorer'));
-  document.getElementById("resultsTab").addEventListener("click", () => showTab('results'));
-  document.getElementById("compareTab").addEventListener("click", () => showTab('compare'));
-  document.getElementById("vehiclesTab").addEventListener("click", () => showTab('vehicles'));
-  document.getElementById("leaseTab").addEventListener("click", () => showTab('lease'));
 
   // ================================
   // DEPRECIATION ENGINE UI
@@ -5031,11 +5192,12 @@ const DB={
 
   function closeDepEngine() {
     document.getElementById('depreciationOutput').style.display = 'none';
-    document.getElementById('toolStrip').style.display = 'flex';
-    const calcTabsVisible = document.querySelector('.calc-tab')?.style.display !== 'none';
-    if (calcTabsVisible) {
-      showTab('results', false);
+    if (window._calcWasVisible) {
+      document.getElementById('calcResults').style.display = 'block';
+      document.getElementById('toolStrip').style.display = 'none';
+      document.getElementById('floatingPill').style.display = '';
     } else {
+      document.getElementById('toolStrip').style.display = 'flex';
       document.getElementById('tabNav').style.display = 'none';
     }
   }
@@ -5382,11 +5544,12 @@ const DB={
 
   function closeExplorer() {
     document.getElementById('explorerOutput').style.display = 'none';
-    document.getElementById('toolStrip').style.display = 'flex';
-    const calcTabsVisible = document.querySelector('.calc-tab')?.style.display !== 'none';
-    if (calcTabsVisible) {
-      showTab('results', false);
+    if (window._calcWasVisible) {
+      document.getElementById('calcResults').style.display = 'block';
+      document.getElementById('toolStrip').style.display = 'none';
+      document.getElementById('floatingPill').style.display = '';
     } else {
+      document.getElementById('toolStrip').style.display = 'flex';
       document.getElementById('tabNav').style.display = 'none';
     }
   }
