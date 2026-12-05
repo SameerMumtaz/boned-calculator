@@ -3888,21 +3888,71 @@ const DB={
       leaseSuggestionDiv.style.display = "none";
     }
 
+    // Each site spells models its own way, and a wrong spelling does not fail: the site
+    // quietly shows every model of the make. These rules were each opened against the live
+    // sites on Dec 5 2026. Change them only after checking the result in a browser.
+    //  - Autotrader: words joined by dashes; Ford's F-series has no hyphen (f150); the year is
+    //    startYear/endYear and the price cap maxPrice (year=Y-Y and priceRange are ignored now).
+    //    Mercedes letter codes are series ("gle-class"). Lexus codes (GX, RX) have no page of
+    //    their own, so those search the make by keyword.
+    //  - Cars.com: words joined by underscores, hyphens included (f_150, cr_v), make too.
+    //    It lists Lexus and Mercedes by full name (GX 460, GLE 350), which we do not have,
+    //    so those fall back to the whole make and the card says so.
+    //  - CarGurus: search URLs need CarGurus' own model IDs (the F-150 is "d337"); the old
+    //    name-only link was a 404. Until there is an ID table this opens CarGurus near the
+    //    ZIP with the search box filled in, and the card says so.
+    function buildMarketplaceLinks({ make, model, year, maxPrice, zip }) {
+      const words = (text) => text.trim().toLowerCase().split(/\s+/);
+      const name = model.replace(/\s*\(.*?\)/g, "").trim(); // "M3 (F80)": the tag is ours
+      const makeDash = words(make).join("-");
+      const makeUnder = words(make).flatMap((w) => w.split("-")).join("_");
+      const bareCode = /^[A-Za-z]{2,3}$/.test(name);
+      const isLexusCode = bareCode && makeDash === "lexus";
+      const isMercedesCode = bareCode && makeDash === "mercedes-benz";
+      const hasPrice = maxPrice > 0;
+      const price = hasPrice ? "Max $" + Math.round(maxPrice).toLocaleString("en-US") + " · " : "";
+
+      let autotraderPath = makeDash + "/" + words(name).join("-");
+      if (makeDash === "ford") autotraderPath = autotraderPath.replace(/\/f-(\d)/, "/f$1");
+      if (isMercedesCode) autotraderPath += "-class";
+      if (isLexusCode) autotraderPath = makeDash;
+      const autotrader =
+        "https://www.autotrader.com/cars-for-sale/all-cars/" + autotraderPath + "?" +
+        (isLexusCode ? "keywordPhrases=" + encodeURIComponent(name) + "&" : "") +
+        "startYear=" + year + "&endYear=" + year + "&searchRadius=50" +
+        (hasPrice ? "&maxPrice=" + maxPrice : "") + "&zip=" + zip;
+
+      const wholeMake = isLexusCode || isMercedesCode;
+      const carsModel = words(name).flatMap((w) => w.split("-")).join("_");
+      const cars =
+        "https://www.cars.com/shopping/results/?stock_type=all&makes[]=" + makeUnder +
+        (wholeMake ? "" : "&models[]=" + makeUnder + "-" + carsModel) +
+        "&year_min=" + year + "&year_max=" + year + "&maximum_distance=50" +
+        (hasPrice ? "&list_price_max=" + maxPrice : "") + "&zip=" + zip;
+
+      const query = [year, make, name].join(" ").trim().split(/\s+/).map(encodeURIComponent).join("+");
+      const cargurus = "https://www.cargurus.com/search?zip=" + zip + "&distance=50&globalSearchQuery=" + query;
+
+      return [
+        { name: "Autotrader", url: autotrader, note: price + "50mi" },
+        { name: "Cars.com", url: cars, note: (wholeMake ? "All " + make + " · " : "") + price + "50mi" },
+        { name: "CarGurus", url: cargurus, note: "Search prefilled · 50mi" },
+      ];
+    }
+    // end buildMarketplaceLinks
     // Generate marketplace search links
     if (make && model && year) {
-      const makeLower = make.toLowerCase();
-      const modelSlug = model.toLowerCase().replace(/ /g, '-');
-      const makeModel = `${makeLower}-${modelSlug}`;
       const maxSearchPrice = Math.round(purchasePrice * 1.1 / 500) * 500; // 10% buffer, round to $500
       const zip = "75056"; // Default - could be user-configurable
       
+      const links = Object.fromEntries(buildMarketplaceLinks({ make, model, year, maxPrice: maxSearchPrice, zip }).map(s => [s.name, s]));
       const sites = [
         { name: "Autotrader", icon: `<div style="width:24px;height:24px;border-radius:50%;background:#f60;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;flex-shrink:0;">A</div>`, color: "#f60",
-          url: `https://www.autotrader.com/cars-for-sale/all-cars/${makeLower}/${modelSlug}?year=${year}-${year}&searchRadius=50&priceRange=0-${maxSearchPrice}&zip=${zip}` },
+          url: links["Autotrader"].url, note: links["Autotrader"].note },
         { name: "Cars.com", icon: `<div style="width:24px;height:24px;border-radius:50%;background:#8b5cf6;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;flex-shrink:0;">C</div>`, color: "#8b5cf6",
-          url: `https://www.cars.com/shopping/results/?stock_type=all&makes[]=${makeLower}&models[]=${makeModel}&year_min=${year}&year_max=${year}&maximum_distance=50&list_price_max=${maxSearchPrice}&zip=${zip}` },
+          url: links["Cars.com"].url, note: links["Cars.com"].note },
         { name: "CarGurus", icon: `<div style="width:24px;height:24px;border-radius:50%;background:#10b981;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;flex-shrink:0;">G</div>`, color: "#10b981",
-          url: `https://www.cargurus.com/Cars/l-Used-${make}-${model.replace(/ /g, '-')}-${year}?zip=${zip}&maxPrice=${maxSearchPrice}&distance=50` },
+          url: links["CarGurus"].url, note: links["CarGurus"].note },
       ];
       
       const linksDiv = document.getElementById("findVehicleLinks");
@@ -3911,7 +3961,7 @@ const DB={
           <span style="font-size:20px;">${s.icon}</span>
           <div style="flex:1;min-width:0;">
             <div style="font-size:13px;font-weight:700;color:#e2e8f0;">${s.name}</div>
-            <div style="font-size:10px;color:#64748b;">Max ${fmtMoney(maxSearchPrice)} · 50mi</div>
+            <div style="font-size:10px;color:#64748b;">${s.note}</div>
           </div>
           <span style="color:${s.color};font-size:14px;font-weight:700;">→</span>
         </a>
