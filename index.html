@@ -2639,6 +2639,8 @@
   // Fritsch-Carlson monotonic cubic interpolation
   // 198 models, 683 trims
   // ════════════════════════════════════════════════════════════
+  // LotTrack copies everything between the two LOTTRACK-ENGINE markers. Keep both, each on its own line.
+  // >>> LOTTRACK-ENGINE-START
   const A = {
 "Acura|Integra":[32.5,46.7,58.2,71.0,1],"Acura|MDX":[37.9,53.7,66.0,76.6,1],
 "Acura|RDX":[35.5,47.8,62.7,72.5,1],"Acura|TLX":[38.8,49.7,61.1,71.2,1],
@@ -3125,7 +3127,7 @@ const DB={
   function predict({make,model,year,mileage=null,miPerYear=null,trim=null}){
   const vd=DB[make]?.[model];if(!vd)return null;
   const seg=vd.s;if(!seg)return null;
-  const currentYear=2026,age=Math.max(0,currentYear-year);
+  const currentYear=new Date().getFullYear(),age=Math.max(0,currentYear-year);
   const mkKey=`${make}|${model}`;
   const mktIdx=MKT[seg]||1.0;
   const disc=DISC[mkKey];
@@ -3252,6 +3254,7 @@ const DB={
 }
   const fmtMi = (v) => new Intl.NumberFormat("en-US").format(v);
   const fmt = (v) => new Intl.NumberFormat("en-US", {style: "currency", currency: "USD", maximumFractionDigits: 0}).format(v);
+  // <<< LOTTRACK-ENGINE-END
 
   // ════════════════════════════════════════════════════════════
   // v3-POWERED WRAPPERS (backward-compatible with calculator)
@@ -3260,7 +3263,7 @@ const DB={
 
 
   function calculateSuggestedPrice(year, make, model, trimMsrp) {
-    const currentYear = 2026;
+    const currentYear = new Date().getFullYear();
     const age = currentYear - year;
     if (age <= 0) return age < 0 ? Math.round(trimMsrp * 1.03) : trimMsrp;
     
